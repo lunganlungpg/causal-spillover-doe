@@ -1,0 +1,15 @@
+errors,weight_total,direct,total,same_neighbours
+independent errors,0,0.0556,0.267,0.242
+independent errors,0.02,0.0556,0.164,0.269
+independent errors,0.05,0.0558,0.141,0.288
+independent errors,0.1,0.0563,0.132,0.322
+independent errors,0.2,0.0583,0.117,0.39
+independent errors,0.4,0.0627,0.105,0.473
+independent errors,1,0.186,0.0801,0.811
+"smooth field, 4 blocks",0,0.0259,0.386,0.265
+"smooth field, 4 blocks",0.02,0.0267,0.197,0.265
+"smooth field, 4 blocks",0.05,0.0273,0.172,0.273
+"smooth field, 4 blocks",0.1,0.0284,0.158,0.295
+"smooth field, 4 blocks",0.2,0.0303,0.149,0.326
+"smooth field, 4 blocks",0.4,0.0316,0.145,0.352
+"smooth field, 4 blocks",1,0.0339,0.142,0.402

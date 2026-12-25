@@ -1,0 +1,4 @@
+layout,rms_error_of_a_comparison,standard_error_from_noise
+random layouts,0.115,0.24
+optimised for direct and spillover,0.0302,0.236
+each treatment in one corner,1.25,0.876
