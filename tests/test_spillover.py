@@ -101,3 +101,24 @@ def test_search_improves_its_target(rng):
         d = S.anneal(f, 4, w, steps=3000, rng=rng)
         assert S.precision(d, f, 4)[k] < min(r[k] for r in rnd)
     assert S.self_neighbours(d, f) > 0.4  # total effects like clusters
+
+
+def test_too_small_field_is_reported(rng):
+    with pytest.raises(ValueError, match="too few"):
+        S.anneal(S.Field(2, 2), 4, steps=10, rng=rng)
+
+
+def test_a_lost_plot_is_left_out(rng):
+    f = S.Field(8, 8)
+    d = S.anneal(f, 3, steps=200, rng=rng)
+    tau, delta = np.array([1.0, 0, -1]), np.array([0.2, -0.3, 0.1])
+    y = S.design_matrix(d, f, 3) @ np.r_[tau, delta]
+    y[[5, 40]] = np.nan
+    e = S.estimate(d, y, f, 3)
+    assert np.allclose(e["direct"], tau) and np.allclose(e["spillover"], delta)
+
+
+def test_labels_must_be_treatments():
+    for d in ([0, 1, 2, -1], [0, 1, 2, 3], [0, 1, 2]):
+        with pytest.raises(ValueError, match="treatments from 0 to 2"):
+            S.precision(np.array(d), S.Field(2, 2), 3)
