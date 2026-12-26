@@ -39,9 +39,16 @@ def anneal(
     rng = np.random.default_rng() if rng is None else rng
     d = (random_layout(f, v, rng) if start is None else np.array(start).ravel()).copy()
     now = objective(d, f, v, weights)
-    while not np.isfinite(now):
+    for _ in range(200):
+        if np.isfinite(now):
+            break
         d = random_layout(f, v, rng)
         now = objective(d, f, v, weights)
+    else:
+        raise ValueError(
+            f"{int(f.keep.sum())} harvested plots are too few to estimate the direct and "
+            f"spillover effects of {v} treatments"
+        )
     best, best_value = d.copy(), now
     for t in range(steps):
         temperature = heat * (1 - t / steps) ** 2 + 1e-9

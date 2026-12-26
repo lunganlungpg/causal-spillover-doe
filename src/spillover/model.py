@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -66,7 +66,10 @@ class Field:
 
 def design_matrix(d: np.ndarray, f: Field, v: int) -> np.ndarray:
     """[X, N]: own treatment and summed weights of the neighbours' treatments."""
-    X = np.eye(v)[np.asarray(d).ravel()]
+    d = np.asarray(d).ravel()
+    if len(d) != f.n or d.min() < 0 or d.max() >= v:
+        raise ValueError(f"the layout needs {f.n} treatments from 0 to {v - 1}")
+    X = np.eye(v)[d]
     return np.hstack([X, f.W @ X])[f.keep]
 
 
@@ -124,10 +127,18 @@ def bias_if_ignored(d: np.ndarray, f: Field, v: int, delta: np.ndarray) -> np.nd
 
 
 def estimate(d: np.ndarray, y: np.ndarray, f: Field, v: int) -> dict[str, np.ndarray]:
-    """Generalised least squares estimates, centred (only differences are meaningful)."""
+    """Generalised least squares estimates, centred (only differences are meaningful).
+
+    Harvested plots without a yield (NaN) are treated as not harvested. They still influence
+    their neighbours.
+    """
+    y = np.asarray(y, float).ravel()
+    lost = f.keep & ~np.isfinite(y)
+    if lost.any():
+        f = replace(f, harvested=f.keep & ~lost)
     S = covariance(d, f, v)
     if S is None:
         raise ValueError("direct and spillover effects cannot both be estimated")
-    b = S @ design_matrix(d, f, v).T @ f.M @ np.asarray(y, float).ravel()[f.keep]
+    b = S @ design_matrix(d, f, v).T @ f.M @ y[f.keep]
     t, s = b[:v] - b[:v].mean(), b[v:] - b[v:].mean()
     return dict(direct=t, spillover=s, total=t + f.full * s)
